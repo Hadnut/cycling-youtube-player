@@ -1,0 +1,28 @@
+services:
+  mongodb:
+    container_name: mongodb
+    image: mongo:5.0.28
+    restart: unless-stopped
+    networks:
+      - mongodb
+    environment:
+      - "MONGO_INITDB_ROOT_USERNAME=root"
+      - "MONGO_INITDB_ROOT_PASSWORD=mongodb"
+    volumes:
+      - mongodb:/data/db
+    healthcheck:
+      test: mongo --norc --quiet --host=localhost --eval "db.runCommand('ping')" || exit 1
+      start_period: 60s
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    ports:
+      - 27017:27017
+
+networks:
+  mongodb:
+    name: mongodb
+
+volumes:
+  mongodb:
+    name: mongodb
